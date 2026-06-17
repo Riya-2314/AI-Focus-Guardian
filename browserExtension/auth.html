@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Focus Guardian — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0a0f;--surface:#13131a;--border:#1e1e2e;--accent:#ff4d6d;--accent2:#00d4aa;--text:#e8e8f0;--muted:#5a5a7a;--warn:#ff9f43;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,77,109,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,77,109,0.03) 1px,transparent 1px);background-size:50px 50px;animation:gridMove 20s linear infinite;pointer-events:none;}
+@keyframes gridMove{from{transform:translateY(0)}to{transform:translateY(50px)}}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:0.15;pointer-events:none;}
+.orb1{width:400px;height:400px;background:var(--accent);top:-100px;left:-100px;animation:float1 8s ease-in-out infinite;}
+.orb2{width:300px;height:300px;background:var(--accent2);bottom:-80px;right:-80px;animation:float2 10s ease-in-out infinite;}
+@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,20px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,-30px)}}
+.card{position:relative;z-index:1;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;width:380px;}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
+.logo-icon{width:44px;height:44px;background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logo-text{font-size:18px;font-weight:800;letter-spacing:-0.5px;}
+.logo-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--bg);border-radius:10px;padding:4px;}
+.tab{flex:1;padding:8px;border-radius:7px;border:none;background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.form{display:flex;flex-direction:column;gap:14px;}
+.form-hidden{display:none;}
+.field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.field input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;outline:none;transition:border-color 0.2s;}
+.field input:focus{border-color:var(--accent2);}
+.field input.error-input{border-color:var(--accent);}
+.error-msg{font-size:11px;color:var(--accent);min-height:14px;margin-top:2px;}
+.submit-btn{width:100%;padding:12px;border-radius:10px;border:none;background:var(--accent2);color:#0a0a0f;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all 0.2s;margin-top:4px;letter-spacing:0.3px;}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,212,170,0.3);}
+.submit-btn:active{transform:translateY(0);}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.divider{text-align:center;font-size:11px;color:var(--muted);margin:4px 0;}
+.server-error{background:rgba(255,77,109,0.1);border:1px solid rgba(255,77,109,0.3);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--accent);margin-top:4px;display:none;}
+.server-error.show{display:block;}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    <div>
+      <div class="logo-text">Focus Guardian</div>
+      <div class="logo-sub">AI-Powered Blocker</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-login" >Login</button>
+    <button class="tab" id="tab-register" >Register</button>
+  </div>
+
+  <!-- SERVER ERROR -->
+  <div class="server-error" id="server-error"></div>
+
+  <!-- LOGIN FORM -->
+  <div class="form" id="login-form">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="you@example.com"/>
+      <div class="error-msg" id="login-email-err"></div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••"/>
+      <div class="error-msg" id="login-pass-err"></div>
+    </div>
+    <button class="submit-btn" id="login-btn" >Login</button>
+  </div>
+
+  <!-- REGISTER FORM -->
+  <div class="form form-hidden" id="register-form">
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="Your Name"/>
+      <div class="error-msg" id="reg-name-err"></div>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="reg-email" placeholder="you@example.com"/>
+      <div class="error-msg" id="reg-email-err"></div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="reg-password" placeholder="Min 6 characters"/>
+      <div class="error-msg" id="reg-pass-err"></div>
+    </div>
+    <button class="submit-btn" id="reg-btn" >Create Account</button>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+</body>
+</html>
